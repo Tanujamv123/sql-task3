@@ -1,0 +1,79 @@
+
+-- below is the code using select, where,and, or, like, between, and orderby
+-- ==========================================
+-- SELECT * and Specific Columns
+-- ==========================================
+-- Select all books
+SELECT * FROM Book;
+
+-- Select only Title and ISBN from Book table
+SELECT Title, ISBN FROM Book;
+
+-- Select all members
+SELECT * FROM Member;
+
+-- Select only FirstName, LastName, Email from Member table
+SELECT FirstName, LastName, Email FROM Member;
+
+-- ==========================================
+-- WHERE, AND, OR, LIKE, BETWEEN
+-- ==========================================
+-- Books that belong to Science category (CategoryID = 2)
+SELECT * FROM Book
+WHERE CategoryID = 2;
+
+-- Books that are Fiction (CategoryID = 1) AND have ISBN
+SELECT * FROM Book
+WHERE CategoryID = 1 AND ISBN IS NOT NULL;
+
+-- Members with email 'alice@example.com' OR phone starting with 87
+SELECT * FROM Member
+WHERE Email = 'alice@example.com' OR Phone LIKE '87%';
+
+-- Books where title contains 'Harry'
+SELECT * FROM Book
+WHERE Title LIKE '%Harry%';
+
+-- Members whose last name starts with 'S'
+SELECT * FROM Member
+WHERE LastName LIKE 'S%';
+
+-- Loans between 2025-09-01 and 2025-09-10
+SELECT * FROM Loan1
+WHERE LoanDate BETWEEN '2025-09-01' AND '2025-09-10';
+
+-- ==========================================
+-- ORDER BY (Sorting)
+-- ==========================================
+-- List books ordered by Title A→Z
+SELECT * FROM Book
+ORDER BY Title ASC;
+
+-- List members ordered by LastName Z→A
+SELECT FirstName, LastName, Email
+FROM Member
+ORDER BY LastName DESC;
+
+-- List loans ordered by most recent first
+SELECT LoanID, BookID, MemberID, LoanDate, ReturnDate
+FROM Loan1
+ORDER BY LoanDate DESC;
+
+-- ==========================================
+-- LIMIT (Restrict number of results)
+-- ==========================================
+-- Show only 2 books
+SELECT * FROM Book
+ORDER BY Title ASC
+LIMIT 2;
+
+-- Show top 1 most recent loan
+SELECT * FROM Loan1
+ORDER BY LoanDate DESC
+LIMIT 1;
+
+-- Show first 1 member whose last name starts with 'S'
+SELECT * FROM Member
+WHERE LastName LIKE 'S%'
+LIMIT 1;
+
