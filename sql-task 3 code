@@ -1,0 +1,222 @@
+CREATE TABLE Category (
+    CategoryID INTEGER PRIMARY KEY AUTOINCREMENT,
+    CategoryName TEXT NOT NULL
+);
+-- Table: Author
+CREATE TABLE Author (
+    AuthorID INTEGER PRIMARY KEY AUTOINCREMENT,
+    AuthorName TEXT NOT NULL
+);
+-- Table: Book
+CREATE TABLE Book (
+    BookID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Title TEXT NOT NULL,
+    ISBN TEXT UNIQUE,
+    CategoryID INTEGER,
+    FOREIGN KEY (CategoryID) REFERENCES Category(CategoryID)
+);
+-- Table: BookAuthor (Many-to-Many between Book and Author)
+CREATE TABLE BookAuthor (
+    BookID INTEGER,
+    AuthorID INTEGER,
+    PRIMARY KEY (BookID, AuthorID),
+    FOREIGN KEY (BookID) REFERENCES Book(BookID),
+    FOREIGN KEY (AuthorID) REFERENCES Author(AuthorID)
+);
+
+CREATE TABLE Member (
+    MemberID INTEGER PRIMARY KEY AUTOINCREMENT,
+    FirstName TEXT,
+    LastName TEXT,
+    Email TEXT UNIQUE,
+    Phone TEXT
+);
+-- Table: Loan1
+CREATE TABLE Loan1 (
+    LoanID INTEGER PRIMARY KEY AUTOINCREMENT,
+    BookID INTEGER,
+    MemberID INTEGER,
+    LoanDate DATE NOT NULL,
+    ReturnDate DATE,
+    FOREIGN KEY (BookID) REFERENCES Book(BookID),
+    FOREIGN KEY (MemberID) REFERENCES Member(MemberID)
+);
+-- ==========================================
+-- 3. INSERT STATEMENTS (Populating Database)
+-- Rule 1: Always use INSERT INTO
+-- Rule 2: Use NULL where data is missing
+-- ==========================================
+
+-- Insert Categories
+INSERT INTO Category (CategoryName) VALUES ('Fiction');
+INSERT INTO Category (CategoryName) VALUES ('Science');
+INSERT INTO Category (CategoryName) VALUES ('History');
+select * from Category;
+INSERT INTO Category (CategoryName) VALUES ('Fiction');
+INSERT INTO Category (CategoryName) VALUES ('Science');
+
+select * from Category;
+
+-- Insert Authors
+INSERT INTO Author (AuthorName) VALUES ('J.K. Rowling');
+INSERT INTO Author (AuthorName) VALUES ('Stephen Hawking');
+INSERT INTO Author (AuthorName) VALUES ('Yuval Noah Harari');
+
+-- Insert Books (if ISBN missing → NULL)
+INSERT INTO Book (Title, ISBN, CategoryID)
+VALUES ('Harry Potter and the Philosopher''s Stone', '9780747532699', 1);
+
+select * from Author;
+
+select * from book;
+INSERT INTO Book (Title, ISBN, CategoryID)
+VALUES ('Sapiens: A Brief History of Humankind', NULL, 3);
+select * from book;
+-- Insert BookAuthor mappings
+INSERT INTO BookAuthor (BookID, AuthorID) VALUES (1, 1);
+INSERT INTO BookAuthor (BookID, AuthorID) VALUES (2, 2);
+INSERT INTO BookAuthor (BookID, AuthorID) VALUES (3, 3);
+
+select * from BookAuthor;
+
+-- Insert Members (Phone missing → NULL)
+INSERT INTO Member (FirstName, LastName, Email, Phone)
+VALUES ('Alice', 'Johnson', 'alice@example.com', NULL);
+INSERT INTO Member (FirstName, LastName, Email, Phone)
+VALUES ('Bob', 'Smith', 'bob@example.com', '8765432109');
+
+-- Insert Loans (ReturnDate missing → NULL)
+INSERT INTO Loan1 (BookID, MemberID, LoanDate, ReturnDate)
+VALUES (1, 1, '2025-09-01', NULL);
+INSERT INTO Loan1 (BookID, MemberID, LoanDate, ReturnDate)
+VALUES (2, 2, '2025-09-05', '2025-09-15');
+select * from Member;
+select * from Loan1;
+
+select * from Category;
+select * from Author;
+select * from book;
+select * from BookAuthor;
+select * from member;
+select * from Loan1;
+
+-- 4. UPDATE STATEMENTS (With WHERE)
+
+-- Change Sapiens category to Science
+UPDATE Book
+SET CategoryID = 2
+WHERE Title = 'Sapiens: A Brief History of Humankind';
+select * from book;
+
+-- Update Alice's phone only if it is NULL
+UPDATE Member
+SET Phone = '9876543210'
+WHERE MemberID = 1 AND Phone IS NULL;
+select * from Member;
+
+-- Mark loan as returned only if still NULL
+UPDATE Loan1
+SET ReturnDate = '2025-09-20'
+WHERE LoanID = 1 AND ReturnDate IS NULL;
+select * from Loan1;
+-- ==========================================
+--  DELETE STATEMENTS (With WHERE)
+-- ==========================================
+
+-- Delete a specific loan record
+DELETE FROM Loan1
+WHERE LoanID = 2;
+select * from Loan1;
+
+-- Delete Sapiens book (remove from BookAuthor first due to FK constraint)
+DELETE FROM BookAuthor WHERE BookID = 3;
+-- Delete Sapiens book (remove from BookAuthor first due to FK constraint)
+
+DELETE FROM Book WHERE BookID = 3;
+select * from Book;
+
+-- Delete member only if they have no active loans
+DELETE FROM Member
+WHERE MemberID = 2
+AND MemberID NOT IN (SELECT MemberID FROM Loan1 WHERE ReturnDate IS NULL);
+
+select * from member;
+
+-- ==========================================
+-- SELECT * and Specific Columns
+-- ==========================================
+-- Select all books
+SELECT * FROM Book;
+
+-- Select only Title and ISBN from Book table
+SELECT Title, ISBN FROM Book;
+
+-- Select all members
+SELECT * FROM Member;
+
+-- Select only FirstName, LastName, Email from Member table
+SELECT FirstName, LastName, Email FROM Member;
+
+-- ==========================================
+-- WHERE, AND, OR, LIKE, BETWEEN
+-- ==========================================
+-- Books that belong to Science category (CategoryID = 2)
+SELECT * FROM Book
+WHERE CategoryID = 2;
+
+-- Books that are Fiction (CategoryID = 1) AND have ISBN
+SELECT * FROM Book
+WHERE CategoryID = 1 AND ISBN IS NOT NULL;
+
+-- Members with email 'alice@example.com' OR phone starting with 87
+SELECT * FROM Member
+WHERE Email = 'alice@example.com' OR Phone LIKE '87%';
+
+-- Books where title contains 'Harry'
+SELECT * FROM Book
+WHERE Title LIKE '%Harry%';
+
+-- Members whose last name starts with 'S'
+SELECT * FROM Member
+WHERE LastName LIKE 'S%';
+
+-- Loans between 2025-09-01 and 2025-09-10
+SELECT * FROM Loan1
+WHERE LoanDate BETWEEN '2025-09-01' AND '2025-09-10';
+
+-- ==========================================
+-- ORDER BY (Sorting)
+-- ==========================================
+-- List books ordered by Title A→Z
+SELECT * FROM Book
+ORDER BY Title ASC;
+
+-- List members ordered by LastName Z→A
+SELECT FirstName, LastName, Email
+FROM Member
+ORDER BY LastName DESC;
+
+-- List loans ordered by most recent first
+SELECT LoanID, BookID, MemberID, LoanDate, ReturnDate
+FROM Loan1
+ORDER BY LoanDate DESC;
+
+-- ==========================================
+-- LIMIT (Restrict number of results)
+-- ==========================================
+-- Show only 2 books
+SELECT * FROM Book
+ORDER BY Title ASC
+LIMIT 2;
+
+-- Show top 1 most recent loan
+SELECT * FROM Loan1
+ORDER BY LoanDate DESC
+LIMIT 1;
+
+-- Show first 1 member whose last name starts with 'S'
+SELECT * FROM Member
+WHERE LastName LIKE 'S%'
+LIMIT 1;
+
+
